@@ -1,5 +1,6 @@
 // Solar AI Predictor - Main JavaScript File
 
+
 class SolarAIPredictor {
     constructor() {
         this.weatherData = null;
@@ -12,88 +13,144 @@ class SolarAIPredictor {
     // Initialize all event listeners
     initializeEventListeners() {
         // Weather data fetching
-        document.getElementById('getWeatherBtn').addEventListener('click', () => this.fetchWeatherData());
-        document.getElementById('useCurrentLocation').addEventListener('click', () => this.useCurrentLocation());
+        const getWeatherBtn = document.getElementById('getWeatherBtn');
+        if (getWeatherBtn) {
+            getWeatherBtn.addEventListener('click', () => this.fetchWeatherData());
+        }
+        
+        const useCurrentLocationBtn = document.getElementById('useCurrentLocation');
+        if (useCurrentLocationBtn) {
+            useCurrentLocationBtn.addEventListener('click', () => this.useCurrentLocation());
+        }
         
         // Prediction controls
-        document.getElementById('predictBtn').addEventListener('click', () => this.generatePrediction());
-        document.getElementById('clearBtn').addEventListener('click', () => this.clearResults());
+        const predictBtn = document.getElementById('predictBtn');
+        if (predictBtn) {
+            predictBtn.addEventListener('click', () => this.generatePrediction());
+        }
+        
+        const clearBtn = document.getElementById('clearBtn');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => this.clearResults());
+        }
         
         // Historical data
-        document.getElementById('loadHistoricalBtn').addEventListener('click', () => this.loadHistoricalData());
+        const loadHistoricalBtn = document.getElementById('loadHistoricalBtn');
+        if (loadHistoricalBtn) {
+            loadHistoricalBtn.addEventListener('click', () => this.loadHistoricalData());
+        }
         
         // Maharashtra city buttons
-        document.querySelectorAll('.city-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const city = btn.getAttribute('data-city');
-                const locationInput = document.getElementById('locationInput');
-                const cityWithState = `${city}, Maharashtra`;
-                
-                // Find and select the matching option in dropdown
-                for (let i = 0; i < locationInput.options.length; i++) {
-                    if (locationInput.options[i].value === cityWithState) {
-                        locationInput.selectedIndex = i;
-                        break;
+        const cityButtons = document.querySelectorAll('.city-btn');
+        if (cityButtons && cityButtons.length > 0) {
+            cityButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const city = btn.getAttribute('data-city');
+                    const locationInput = document.getElementById('locationInput');
+                    if (locationInput) {
+                        // For select element
+                        if (locationInput.tagName.toLowerCase() === 'select') {
+                            // Find and select the matching option in dropdown
+                            let found = false;
+                            for (let i = 0; i < locationInput.options.length; i++) {
+                                if (locationInput.options[i].value === city || 
+                                    locationInput.options[i].value === `${city}, Maharashtra`) {
+                                    locationInput.selectedIndex = i;
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            
+                            // If not found, select first option that contains the city name
+                            if (!found) {
+                                for (let i = 0; i < locationInput.options.length; i++) {
+                                    if (locationInput.options[i].value.includes(city)) {
+                                        locationInput.selectedIndex = i;
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            // For input element
+                            locationInput.value = `${city}, Maharashtra`;
+                        }
+                        
+                        console.log('City button clicked:', city);
+                        console.log('Location input value:', locationInput.value);
+                        
+                        // Update active button
+                        const allCityButtons = document.querySelectorAll('.city-btn');
+                        if (allCityButtons && allCityButtons.length > 0) {
+                            allCityButtons.forEach(b => b.classList.remove('active'));
+                        }
+                        btn.classList.add('active');
+                        
+                        // Fetch weather data for the selected city
+                        this.fetchWeatherData();
+                        
+                        // Auto-load historical data for the selected city immediately
+                        setTimeout(() => {
+                            this.loadHistoricalData(false);
+                        }, 1000);
                     }
-                }
-                
-                this.fetchWeatherData();
-                
-                // Update active button
-                document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                
-                // Auto-load historical data for the selected city immediately
-                this.loadHistoricalData();
+                });
             });
-        });
+        }
         
-        // Dropdown change event for location input
-        document.getElementById('locationInput').addEventListener('change', () => {
-            this.fetchWeatherData();
-        });
-        
-        // Add click functionality to dropdown options
-        document.getElementById('locationInput').addEventListener('click', () => {
-            // This ensures the dropdown opens when clicked
-            document.getElementById('locationInput').focus();
-        });
-        
-        // Enter key support for location input (keeping for backward compatibility)
-        document.getElementById('locationInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                this.fetchWeatherData();
-            }
-        });
+        // Enter key support for location input
+        const locationInput = document.getElementById('locationInput');
+        if (locationInput) {
+            locationInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.fetchWeatherData();
+                }
+            });
+        }
         
         // Solar Calculator button
-        document.getElementById('solarCalculatorBtn').addEventListener('click', () => {
-            window.location.href = '/solar-calculator.html';
-        });
+        const solarCalculatorBtn = document.getElementById('solarCalculatorBtn');
+        if (solarCalculatorBtn) {
+            solarCalculatorBtn.addEventListener('click', () => {
+                window.location.href = '/solar-calculator.html';
+            });
+        }
         
         // Location permission request button
-        document.getElementById('requestLocationPermission').addEventListener('click', () => {
-            this.requestLocationPermission();
-        });
+        const requestLocationPermission = document.getElementById('requestLocationPermission');
+        if (requestLocationPermission) {
+            requestLocationPermission.addEventListener('click', () => {
+                this.requestLocationPermission();
+            });
+        }
         
         // Note: Maharashtra Map feature removed as file doesn't exist
     }
 
     // Load default solar panel configuration
     loadDefaultConfig() {
+        const panelCapacity = document.getElementById('panelCapacity');
+        const panelEfficiency = document.getElementById('panelEfficiency');
+        const panelAngle = document.getElementById('panelAngle');
+        const panelAzimuth = document.getElementById('panelAzimuth');
+        
         this.solarConfig = {
-            capacity: parseFloat(document.getElementById('panelCapacity').value),
-            efficiency: parseFloat(document.getElementById('panelEfficiency').value),
-            tiltAngle: parseFloat(document.getElementById('panelAngle').value),
-            azimuth: parseFloat(document.getElementById('panelAzimuth').value)
+            capacity: panelCapacity ? parseFloat(panelCapacity.value) || 5 : 5,
+            efficiency: panelEfficiency ? parseFloat(panelEfficiency.value) || 0.2 : 0.2,
+            tiltAngle: panelAngle ? parseFloat(panelAngle.value) || 30 : 30,
+            azimuth: panelAzimuth ? parseFloat(panelAzimuth.value) || 180 : 180
         };
     }
 
     // Update location status indicator
     updateLocationStatus(status, message) {
         const statusIndicator = document.getElementById('locationStatus');
+        if (!statusIndicator) return;
+        
         const icon = statusIndicator.querySelector('i');
+        if (!icon) return;
+        
         const text = statusIndicator.querySelector('span');
+        if (!text) return;
         
         // Remove all status classes
         statusIndicator.classList.remove('active', 'error', 'loading', 'improving');
@@ -466,7 +523,7 @@ class SolarAIPredictor {
                     this.showMessage(`✅ Location detected: ${cityName} (Accuracy: ${Math.round(accuracy)}m)`, 'success');
                     
                     // Auto-load historical data immediately
-                    this.loadHistoricalData();
+                    this.loadHistoricalData(false);
                     return;
                 }
             } catch (apiError) {
@@ -506,7 +563,7 @@ class SolarAIPredictor {
             this.showMessage(`✅ Location detected: ${latitude.toFixed(4)}, ${longitude.toFixed(4)} (Accuracy: ${Math.round(accuracy)}m)`, 'success');
             
             // Auto-load historical data immediately
-            this.loadHistoricalData();
+            this.loadHistoricalData(false);
             
         } catch (error) {
             this.hideLoading();
@@ -539,18 +596,33 @@ class SolarAIPredictor {
     // Fetch weather data from Backend API
     async fetchWeatherData() {
         const locationInput = document.getElementById('locationInput');
-        const location = locationInput.options[locationInput.selectedIndex].value.trim();
-        
+        if (!locationInput) {
+            this.showMessage('Location input not found.', 'error');
+            return;
+        }
+
+        let location = locationInput.value.trim();
         if (!location) {
-            this.showMessage('Please select a location.', 'error');
+            this.showMessage('Please enter a location.', 'error');
             return;
         }
 
         this.showLoading();
 
         try {
-            // Use backend API instead of direct OpenWeatherMap
-            const cityName = location.split(',')[0].trim();
+            // Get city name from location input
+            let cityName;
+            
+            // Check if it's a select element
+            if (locationInput.tagName.toLowerCase() === 'select') {
+                // For select element, use the selected option's value directly
+                cityName = locationInput.options[locationInput.selectedIndex].value;
+            } else {
+                // For text input, split by comma and take first part
+                cityName = location.split(',')[0].trim();
+            }
+            
+            console.log('Fetching weather data for:', cityName);
             const response = await fetch(`http://localhost:5000/api/weather/current/${encodeURIComponent(cityName)}`);
             
             if (!response.ok) {
@@ -564,7 +636,7 @@ class SolarAIPredictor {
             this.showMessage(`Weather data for ${cityName} loaded successfully!`);
             
             // Auto-load historical data immediately
-            this.loadHistoricalData();
+            this.loadHistoricalData(false);
             
         } catch (error) {
             this.hideLoading();
@@ -576,7 +648,7 @@ class SolarAIPredictor {
             this.showMessage('Backend not available. Using demo data.', 'error');
             
             // Auto-load historical data even for demo data
-            this.loadHistoricalData();
+            this.loadHistoricalData(false);
         }
     }
 
@@ -595,11 +667,49 @@ class SolarAIPredictor {
             'Aurangabad': { tempRange: [18, 35], humidityRange: [45, 75], monsoon: [6, 9] },
             'Solapur': { tempRange: [22, 38], humidityRange: [35, 65], monsoon: [6, 9] },
             'Kolhapur': { tempRange: [20, 32], humidityRange: [55, 85], monsoon: [6, 9] },
-            'Amravati': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] }
+            'Amravati': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Ahmednagar': { tempRange: [18, 34], humidityRange: [45, 75], monsoon: [6, 9] },
+            'Akola': { tempRange: [20, 37], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Beed': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Bhandara': { tempRange: [20, 36], humidityRange: [45, 75], monsoon: [6, 9] },
+            'Buldhana': { tempRange: [19, 35], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Chandrapur': { tempRange: [21, 38], humidityRange: [45, 75], monsoon: [6, 9] },
+            'Dhule': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Gadchiroli': { tempRange: [20, 37], humidityRange: [45, 75], monsoon: [6, 9] },
+            'Gondia': { tempRange: [20, 36], humidityRange: [45, 75], monsoon: [6, 9] },
+            'Hingoli': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Jalgaon': { tempRange: [20, 37], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Jalna': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Latur': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Mumbai City': { tempRange: [22, 35], humidityRange: [60, 85], monsoon: [6, 9] },
+            'Mumbai Suburban': { tempRange: [22, 35], humidityRange: [60, 85], monsoon: [6, 9] },
+            'Nanded': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Nandurbar': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Osmanabad': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Palghar': { tempRange: [21, 34], humidityRange: [55, 80], monsoon: [6, 9] },
+            'Parbhani': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Raigad': { tempRange: [21, 34], humidityRange: [55, 80], monsoon: [6, 9] },
+            'Ratnagiri': { tempRange: [21, 33], humidityRange: [60, 85], monsoon: [6, 9] },
+            'Sangli': { tempRange: [19, 35], humidityRange: [45, 75], monsoon: [6, 9] },
+            'Satara': { tempRange: [18, 33], humidityRange: [50, 80], monsoon: [6, 9] },
+            'Sindhudurg': { tempRange: [21, 33], humidityRange: [60, 85], monsoon: [6, 9] },
+            'Thane': { tempRange: [22, 34], humidityRange: [60, 85], monsoon: [6, 9] },
+            'Wardha': { tempRange: [20, 37], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Washim': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] },
+            'Yavatmal': { tempRange: [19, 36], humidityRange: [40, 70], monsoon: [6, 9] }
         };
         
         // Get city-specific climate data
-        const cityName = location.split(',')[0].trim();
+        let cityName;
+        
+        if (typeof location === 'string') {
+            cityName = location.split(',')[0].trim();
+        } else {
+            // If location is not a string (e.g., it's already a city name)
+            cityName = location;
+        }
+        
+        console.log('Generating mock weather data for:', cityName);
         const climate = maharashtraClimate[cityName] || maharashtraClimate['Mumbai'];
         
         // Check if it's monsoon season (June-September)
@@ -912,11 +1022,35 @@ class SolarAIPredictor {
     }
 
     // Load historical data and create chart
-    async loadHistoricalData() {
-        this.showLoading();
+    async loadHistoricalData(showLoadingModal = true) {
+        if (showLoadingModal) {
+            this.showLoading();
+        }
         
         const timeRange = parseInt(document.getElementById('timeRange').value);
-        const location = document.getElementById('locationInput').value.split(',')[0].trim();
+        const locationInput = document.getElementById('locationInput');
+        
+        if (!locationInput) {
+            if (showLoadingModal) {
+                this.hideLoading();
+                this.showMessage('Location input not found.', 'error');
+            }
+            return;
+        }
+        
+        // Get city name from location input
+        let location;
+        
+        // Check if it's a select element
+        if (locationInput.tagName.toLowerCase() === 'select') {
+            // For select element, use the selected option's value directly
+            location = locationInput.options[locationInput.selectedIndex].value;
+        } else {
+            // For text input, split by comma and take first part
+            location = locationInput.value.split(',')[0].trim();
+        }
+        
+        console.log('Loading historical data for:', location);
         
         try {
             // Fetch historical data from backend API
@@ -930,17 +1064,23 @@ class SolarAIPredictor {
             const historicalData = result.data.data;
             
             this.createHistoricalChart(historicalData);
-            this.hideLoading();
-            this.showMessage(`Historical data loaded for ${location}!`);
+            if (showLoadingModal) {
+                this.hideLoading();
+                this.showMessage(`Historical data loaded for ${location}!`);
+            }
             
         } catch (error) {
-            this.hideLoading();
+            if (showLoadingModal) {
+                this.hideLoading();
+            }
             console.error('Historical Data Error:', error);
             
             // Fallback to local generation if backend fails
             const historicalData = this.generateHistoricalData(timeRange, location);
             this.createHistoricalChart(historicalData);
-            this.showMessage('Backend not available. Using local data.', 'error');
+            if (showLoadingModal) {
+                this.showMessage('Backend not available. Using local data.', 'error');
+            }
         }
     }
 
@@ -958,9 +1098,39 @@ class SolarAIPredictor {
             'Aurangabad': { baseEnergy: 15, efficiency: 79 },
             'Solapur': { baseEnergy: 17, efficiency: 84 },
             'Kolhapur': { baseEnergy: 11, efficiency: 73 },
-            'Amravati': { baseEnergy: 15, efficiency: 80 }
+            'Amravati': { baseEnergy: 15, efficiency: 80 },
+            'Ahmednagar': { baseEnergy: 14, efficiency: 77 },
+            'Akola': { baseEnergy: 15, efficiency: 81 },
+            'Beed': { baseEnergy: 15, efficiency: 80 },
+            'Bhandara': { baseEnergy: 14, efficiency: 79 },
+            'Buldhana': { baseEnergy: 15, efficiency: 80 },
+            'Chandrapur': { baseEnergy: 16, efficiency: 82 },
+            'Dhule': { baseEnergy: 15, efficiency: 80 },
+            'Gadchiroli': { baseEnergy: 15, efficiency: 79 },
+            'Gondia': { baseEnergy: 14, efficiency: 79 },
+            'Hingoli': { baseEnergy: 15, efficiency: 80 },
+            'Jalgaon': { baseEnergy: 16, efficiency: 81 },
+            'Jalna': { baseEnergy: 15, efficiency: 80 },
+            'Latur': { baseEnergy: 15, efficiency: 80 },
+            'Mumbai City': { baseEnergy: 12, efficiency: 75 },
+            'Mumbai Suburban': { baseEnergy: 12, efficiency: 75 },
+            'Nanded': { baseEnergy: 15, efficiency: 80 },
+            'Nandurbar': { baseEnergy: 15, efficiency: 80 },
+            'Osmanabad': { baseEnergy: 15, efficiency: 80 },
+            'Palghar': { baseEnergy: 12, efficiency: 76 },
+            'Parbhani': { baseEnergy: 15, efficiency: 80 },
+            'Raigad': { baseEnergy: 12, efficiency: 76 },
+            'Ratnagiri': { baseEnergy: 11, efficiency: 74 },
+            'Sangli': { baseEnergy: 14, efficiency: 78 },
+            'Satara': { baseEnergy: 13, efficiency: 77 },
+            'Sindhudurg': { baseEnergy: 11, efficiency: 74 },
+            'Thane': { baseEnergy: 12, efficiency: 75 },
+            'Wardha': { baseEnergy: 15, efficiency: 81 },
+            'Washim': { baseEnergy: 15, efficiency: 80 },
+            'Yavatmal': { baseEnergy: 15, efficiency: 80 }
         };
         
+        console.log('Generating historical data for:', location);
         const cityConfig = cityData[location] || cityData['Mumbai'];
         
         for (let i = days - 1; i >= 0; i--) {
@@ -991,8 +1161,26 @@ class SolarAIPredictor {
         if (potentialSection) {
             const potentialGrid = potentialSection.querySelector('.potential-grid');
             if (potentialGrid) {
-                // Update with real data from backend
-                const cityName = document.getElementById('locationInput').value.split(',')[0].trim();
+                // Get location input element
+                const locationInput = document.getElementById('locationInput');
+                if (!locationInput) {
+                    console.error('Location input not found');
+                    return;
+                }
+                
+                // Get city name from location input
+                let cityName;
+                
+                // Check if it's a select element
+                if (locationInput.tagName.toLowerCase() === 'select') {
+                    // For select element, use the selected option's value directly
+                    cityName = locationInput.options[locationInput.selectedIndex].value;
+                } else {
+                    // For text input, split by comma and take first part
+                    cityName = locationInput.value.split(',')[0].trim();
+                }
+                
+                console.log('Updating Maharashtra potential for:', cityName);
                 const cityData = data[cityName] || data['Mumbai'];
                 
                 if (cityData) {
@@ -1213,32 +1401,9 @@ class SolarAIPredictor {
             console.log('Could not load Maharashtra potential from backend');
         }
         
-        // Add event listener for district selector
-        const districtInput = document.getElementById('districtInput');
-        const getDistrictWeatherBtn = document.getElementById('getDistrictWeatherBtn');
-        
-        if (districtInput && getDistrictWeatherBtn) {
-            getDistrictWeatherBtn.addEventListener('click', () => {
-                const district = districtInput.value;
-                if (district) {
-                    getDistrictWeatherData(district);
-                    getDistrictSolarPotential(district);
-                }
-            });
-            
-            // Add change event to district dropdown
-            districtInput.addEventListener('change', () => {
-                const district = districtInput.value;
-                if (district) {
-                    getDistrictWeatherData(district);
-                    getDistrictSolarPotential(district);
-                }
-            });
-        }
-        
         // Auto-load historical data for default location (Mumbai) with better timing
         setTimeout(() => {
-            app.loadHistoricalData();
+            app.loadHistoricalData(false);
         }, 2000);
     });
     

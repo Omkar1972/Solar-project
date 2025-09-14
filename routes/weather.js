@@ -24,6 +24,7 @@ const maharashtraCities = {
     "Jalna": { lat: 19.8347, lon: 75.8816 },
     "Kolhapur": { lat: 16.7050, lon: 74.2433 },
     "Latur": { lat: 18.4088, lon: 76.5604 },
+    "Mumbai": { lat: 19.0760, lon: 72.8777 }, // Added Mumbai as alias for Mumbai Suburban
     "Mumbai City": { lat: 18.9388, lon: 72.8354 },
     "Mumbai Suburban": { lat: 19.0760, lon: 72.8777 },
     "Nagpur": { lat: 21.1458, lon: 79.0882 },

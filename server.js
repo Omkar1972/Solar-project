@@ -21,16 +21,9 @@ const auth = require('./middleware/auth');
 
 // Security middleware
 app.use(helmet());
-app.use(cors({
-    origin: ['http://localhost:5000', 'http://localhost:3000', 'http://127.0.0.1:5000'],
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
 
 // Rate limiting
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
     max: 100, // limit each IP to 100 requests per windowMs
     message: 'Too many requests from this IP, please try again later.'
 });
@@ -98,4 +91,4 @@ app.listen(PORT, () => {
     console.log(`🌐 Frontend: http://localhost:${PORT}`);
 });
 
-module.exports = app; 
+module.exports = app;
